@@ -69,13 +69,6 @@ function resolveProfileAvatarUrl(url?: string | null) {
   return url
 }
 
-function hasProfileDetails(data: ProfileData | null | undefined) {
-  return Boolean(
-    data &&
-      ("bankAccounts" in data || "dni" in data || "address" in data || "avatarUrl" in data),
-  )
-}
-
 function getName(profile?: ProfileData | null) {
   return [profile?.firstName, profile?.lastName].filter(Boolean).join(" ").trim() || profile?.email || "Mi perfil"
 }
@@ -148,15 +141,6 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!session?.access_token) return
-
-    if (user?.id && hasProfileDetails(user)) {
-      const timeoutId = window.setTimeout(() => {
-        setProfileData(user)
-        setLoading(false)
-      }, 0)
-
-      return () => window.clearTimeout(timeoutId)
-    }
 
     async function fetchProfile() {
       try {

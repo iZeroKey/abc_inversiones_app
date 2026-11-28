@@ -32,7 +32,7 @@ export function useUsersQuery(params: UsersQueryParams = {}) {
   const scope = getAuthQueryScope(user);
 
   return useQuery<UsersQueryData>({
-    enabled: Boolean(session?.access_token),
+    enabled: Boolean(session?.access_token && (user?.isOwner || user?.role === "admin")),
     meta: { persist: true },
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) =>
@@ -56,7 +56,7 @@ export function useAccessRequestsQuery(params: AccessRequestsQueryParams = {}) {
   const scope = getAuthQueryScope(user);
 
   return useQuery<AccessRequestsQueryData>({
-    enabled: Boolean(session?.access_token),
+    enabled: Boolean(session?.access_token && (user?.isOwner || user?.role === "admin")),
     meta: { persist: true },
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) =>

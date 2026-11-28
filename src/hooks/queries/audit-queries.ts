@@ -14,7 +14,7 @@ export function useAuditLogsQuery(params: AuditParams = {}) {
   const scope = getAuthQueryScope(user);
 
   return useQuery<AuditLogsQueryData>({
-    enabled: Boolean(session?.access_token),
+    enabled: Boolean(session?.access_token && (user?.isOwner || user?.role === "admin")),
     meta: { persist: true },
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) =>

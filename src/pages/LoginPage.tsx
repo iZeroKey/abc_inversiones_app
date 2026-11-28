@@ -33,7 +33,7 @@ import {
 import type { FormEvent } from "react"
 import { useEffect, useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
-import { useLocation, useNavigate } from "react-router-dom"
+import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import { z } from "zod"
 
@@ -118,7 +118,7 @@ function getApiBaseUrl() {
 export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { login } = useAuth()
+  const { login, session } = useAuth()
 
   const [cardMode, setCardMode] = useState<LoginCardMode>("login")
   const [showPassword, setShowPassword] = useState(false)
@@ -232,7 +232,9 @@ export default function LoginPage() {
       if (!response.ok || !payload?.success || !payload.data?.session) {
         const status = response.status
         const isCredentialError = status === 400 || status === 401
-        if (isCredentialError) {
+        if (status === 403) {
+          updateVisibleAuthError(payload?.message || "Acceso restringido.")
+        } else if (isCredentialError) {
           updateVisibleAuthError("Correo electrónico o contraseña incorrectos.")
           setFocus("email")
         } else {
@@ -331,6 +333,8 @@ export default function LoginPage() {
 
   const { onChange: onEmailChange, ...emailRest } = register("email")
   const { onChange: onPasswordChange, ...passwordRest } = register("password")
+
+  if (session?.access_token) return <Navigate to="/home" replace />
 
   return (
     <ScrollArea fill className="h-dvh w-full bg-linear-to-b from-[#09152E] via-[#192541] to-[#1F2A44]">

@@ -47,7 +47,7 @@ export default function AdminDashboard() {
   const avance = totalDebtAmount > 0
     ? Math.round((parseFloat(String(capital)) / totalDebtAmount) * 100)
     : 0
-  const vouchersCount = (data?.vouchers?.pendingInvestor || 0) + (data?.vouchers?.pendingAdmin || 0)
+  const vouchersCount = data?.vouchers?.pendingAdmin || 0
 
   const loansActive = data?.loans?.activeLoans || 0
   const loansMora = data?.overdue?.overdueCount || 0

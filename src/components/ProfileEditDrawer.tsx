@@ -173,6 +173,10 @@ export function ProfileEditDrawer({ isOpen, onClose, profileData, onSuccess }: P
   const [maritalStatus, setMaritalStatus] = useState("none")
   const canAddBankAccount = bankAccounts.every((account) => account.trim().length > 0)
   const displayName = [profileData?.firstName, profileData?.lastName].filter(Boolean).join(" ").trim() || "Mi perfil"
+  useEffect(() => () => {
+    if (previewAvatarUrl) URL.revokeObjectURL(previewAvatarUrl)
+  }, [previewAvatarUrl])
+
   const avatarInitials = (
     displayName
       .split(/\s+/)
@@ -269,7 +273,7 @@ export function ProfileEditDrawer({ isOpen, onClose, profileData, onSuccess }: P
         )
 
         if (payload.success) {
-          finalProfileData = { ...finalProfileData, avatarUrl: previewAvatarUrl || payload.data.avatarUrl }
+          finalProfileData = { ...finalProfileData, avatarUrl: payload.data.avatarUrl }
         } else {
           toastManager.add({
             type: "error",

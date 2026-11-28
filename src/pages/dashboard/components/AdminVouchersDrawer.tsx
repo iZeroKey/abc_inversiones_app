@@ -1,5 +1,5 @@
 import { ArrowRightIcon, ReceiptIcon } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 
 import { AnimatedNumber } from "@/components/AnimatedNumber"
@@ -56,28 +56,25 @@ export function AdminVouchersDrawer({
     }
   }
 
-  const { data, isLoading } = useAllVouchersQuery(
+  const { data, isLoading, fetchNextPage, isFetchingNextPage } = useAllVouchersQuery(
     {
-      limit: 100,
+      limit: pageSize,
+      status: "awaiting_admin",
       order: sortOrder === "Recientes" ? "desc" : "asc",
     },
     { enabled: open }
   )
 
-  const vouchers = useMemo(() => {
-    if (!data) return []
-    const all = data.pages.flatMap((p) => p.vouchers)
-    return all.sort((a, b) => {
-      const dateA = new Date(a.createdAt || a.operationDate || 0).getTime()
-      const dateB = new Date(b.createdAt || b.operationDate || 0).getTime()
-      return sortOrder === "Recientes" ? dateB - dateA : dateA - dateB
-    })
-  }, [data, sortOrder])
-
-  const totalPages = Math.max(1, Math.ceil(vouchers.length / pageSize))
-  const paginatedVouchers = useMemo(() => {
-    return vouchers.slice((page - 1) * pageSize, page * pageSize)
-  }, [vouchers, page])
+  const paginatedVouchers = data?.pages[page - 1]?.vouchers ?? []
+  const totalPages = data?.pages[0]?.meta.totalPages ?? 1
+  async function nextPage() {
+    if (page >= totalPages || isFetchingNextPage) return
+    if (!data?.pages[page]) {
+      const result = await fetchNextPage()
+      if (result.isError) return
+    }
+    setPage(page + 1)
+  }
 
   const handleVoucherClick = (loanId?: string) => {
     if (!loanId) return
@@ -98,7 +95,7 @@ export function AdminVouchersDrawer({
             Revisar Vouchers
           </DrawerTitle>
           <DrawerDescription>
-            Lista de vouchers emitidos pendientes de revisión o historial general.
+            Comprobantes pendientes de revisión administrativa.
           </DrawerDescription>
         </DrawerHeader>
 
@@ -126,7 +123,7 @@ export function AdminVouchersDrawer({
             <div className="flex justify-center py-8">
               <Spinner />
             </div>
-          ) : vouchers.length === 0 ? (
+          ) : paginatedVouchers.length === 0 ? (
             <div className="text-center text-muted-foreground py-8 text-sm">
               No hay vouchers pendientes por revisar.
             </div>
@@ -170,7 +167,7 @@ export function AdminVouchersDrawer({
                       </PaginationItem>
                       <PaginationItem>
                         <PaginationNext
-                          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                          onClick={() => void nextPage()}
                           className={page === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
                         />
                       </PaginationItem>

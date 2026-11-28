@@ -62,7 +62,7 @@ export default function UsersPage({ initialTab = "users" }: { initialTab?: Users
   const queryClient = useQueryClient()
 
   // ── Tab ────────────────────────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState<UsersTab>(() => readUsersPreferences().activeTab ?? initialTab)
+  const [activeTab, setActiveTab] = useState<UsersTab>(() => initialTab === "requests" ? initialTab : readUsersPreferences().activeTab ?? initialTab)
 
   // ── Users filter state (drives server-side query) ─────────────────────
   const [page, setPage] = useState(1)

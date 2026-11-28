@@ -553,7 +553,10 @@ export default function LoansPage() {
         onOpenLoan={handleOpenLoanDetail}
         onPageChange={setPage}
         onStatusFilterChange={handleStatusFilterChange}
-        onSearchQueryChange={setSearchQuery}
+        onSearchQueryChange={(query) => {
+          setSearchQuery(query)
+          setPage(1)
+        }}
       />
 
       <Drawer

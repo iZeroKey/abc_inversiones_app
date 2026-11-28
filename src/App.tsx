@@ -60,7 +60,7 @@ function ProtectedAppRoutes() {
           <Route path="loans" element={<RouteChunk><LoansPage /></RouteChunk>} />
           <Route path="investments" element={<RouteChunk><LoansPage /></RouteChunk>} />
           <Route path="users" element={<RouteChunk><UsersPage /></RouteChunk>} />
-          <Route path="requests" element={<RouteChunk><UsersPage initialTab="requests" /></RouteChunk>} />
+          <Route path="requests" element={<RouteChunk><UsersPage key="requests" initialTab="requests" /></RouteChunk>} />
           <Route path="audit" element={<RouteChunk><AuditPage /></RouteChunk>} />
           <Route path="profile" element={<RouteChunk><ProfilePage /></RouteChunk>} />
           <Route path="notifications" element={<RouteChunk><NotificationsPage /></RouteChunk>} />
