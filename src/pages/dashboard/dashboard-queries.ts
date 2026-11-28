@@ -79,6 +79,7 @@ export type InvestorPortfolio = {
   summary?: {
     activeLoans?: number;
     collectedAmount?: number | string;
+    overdueLoans?: number;
     totalInvested?: string;
     totalReturn?: string;
   };

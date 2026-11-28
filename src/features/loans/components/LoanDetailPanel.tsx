@@ -5,7 +5,7 @@ import {
   CreditCardIcon,
   UserIcon,
 } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 
 const fadeIn = {
   initial: { opacity: 0 },
@@ -47,12 +47,12 @@ import {
 } from "@/features/loans/loan-utils"
 import { fetchUserById } from "@/lib/loans-api"
 import { cn } from "@/lib/utils"
-import type { Installment, Loan, LoanTransaction, PaginationMeta, Payment, PaymentVoucher } from "@/types/loans"
+import type { Installment, Loan, LoanTransaction, PaginationMeta, Payment } from "@/types/loans"
 
 export type RelatedData = {
   installments: Installment[]
   payments: Payment[]
-  vouchers: PaymentVoucher[]
+  pendingInvestorVouchers: number
 }
 
 const STATUS_ACCENT: Record<string, "success" | "warning" | "destructive" | "muted"> = {
@@ -133,6 +133,7 @@ export function LoanDetailPanel({
     drawerWidth,
   })
 
+  const paymentsHeading = useRef<HTMLHeadingElement>(null)
   const [showSchedule, setShowSchedule] = useState(false)
   const [clientSheetUser, setClientSheetUser] = useState<UserDetailProfile | null>(null)
   const [investorSheetUser, setInvestorSheetUser] = useState<UserDetailProfile | null>(null)
@@ -163,9 +164,7 @@ export function LoanDetailPanel({
   const canSubmitVoucher = perspective === "client" && loan.status === "active"
   const canRegisterPayment = perspective === "admin" && paymentAllowedStatuses.has(loanStatus)
 
-  const pendingVouchersCount = relatedData.vouchers.filter(
-    (v) => v.status === "pending_investor_review" || v.status === "pending_admin_review",
-  ).length
+  const pendingVouchersCount = relatedData.pendingInvestorVouchers
 
   const visibleInstallments = getVisibleInstallments(relatedData.installments)
 
@@ -223,7 +222,7 @@ export function LoanDetailPanel({
                 <p className="text-xs text-muted-foreground">Pendientes de aprobación</p>
               </div>
             </div>
-            <Button size="sm" variant="secondary" onClick={() => {}}>
+            <Button size="sm" variant="secondary" onClick={() => paymentsHeading.current?.focus()}>
               Revisar
             </Button>
           </motion.div>
@@ -317,7 +316,7 @@ export function LoanDetailPanel({
 
         {/* ── Pagos y Vouchers ── */}
         <SectionBlock animate>
-          <h3 className="text-sm font-semibold text-foreground mb-3">Pagos</h3>
+          <h3 ref={paymentsHeading} tabIndex={-1} className="text-sm font-semibold text-foreground mb-3">Pagos</h3>
           <PaymentsGallery
             transactions={transactions ?? []}
             canManage={perspective === "admin"}

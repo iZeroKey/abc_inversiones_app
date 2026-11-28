@@ -68,6 +68,7 @@ export type VoucherAnalysis = {
 };
 
 export type LoanBundle = {
+  pendingInvestorVouchers?: number;
   installments: Installment[];
   loan: Loan | null;
 };
@@ -345,12 +346,14 @@ export async function fetchLoanBundle(
     const payload = await readApiResponse<
       | LoanBundle
       | {
+          pendingInvestorVouchers?: number;
           installments?: Installment[];
           loan?: Loan | null;
         }
     >(fetchWithAuth, `/api/v1/loans/${loanId}/bundle`, init);
 
     return {
+      pendingInvestorVouchers: payload.data?.pendingInvestorVouchers ?? 0,
       installments: payload.data?.installments ?? [],
       loan: payload.data?.loan ?? null,
     };

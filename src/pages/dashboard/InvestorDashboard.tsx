@@ -178,7 +178,7 @@ export default function InvestorDashboard() {
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">En mora</span>
-                    <span className="font-bold">0</span>
+                    <span className="font-bold">{summary.overdueLoans ?? 0}</span>
                   </div>
                 </div>
               </CardContent>
