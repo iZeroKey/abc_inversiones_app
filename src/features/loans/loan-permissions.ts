@@ -61,6 +61,7 @@ export function canReviewLoan(loan: Loan | null, user: AuthUser) {
   if (isAdminUser(user)) return true;
   return (
     user?.role === "investor" &&
+    loan.status === "pending_investor_review" &&
     Boolean(loan.investorId) &&
     loan.investorId === user.id
   );
