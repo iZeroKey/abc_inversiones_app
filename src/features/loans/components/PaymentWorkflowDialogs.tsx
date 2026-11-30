@@ -89,6 +89,7 @@ type FileUploadState = {
 const idleScanState: FileUploadState = { mode: "scan", progress: 0, phase: "idle" }
 const maxEvidenceFileSize = 1.5 * 1024 * 1024
 const evidenceCompressionMimeType = "image/webp"
+const allowedEvidencePassthroughTypes = new Set(["image/jpeg", "image/png", "image/webp"])
 
 export function PaymentDialog({
   open,
@@ -1074,7 +1075,7 @@ function getUploadStatusLabel(uploadState: FileUploadState) {
 }
 
 async function optimizeEvidenceImage(file: File) {
-  if (file.size <= maxEvidenceFileSize && file.type === evidenceCompressionMimeType) return file
+  if (file.size <= maxEvidenceFileSize && allowedEvidencePassthroughTypes.has(file.type)) return file
 
   const bitmap = await createImageBitmap(file)
   try {
@@ -1090,7 +1091,7 @@ async function optimizeEvidenceImage(file: File) {
     if (!context) throw new Error("No se pudo preparar la imagen.")
     context.drawImage(bitmap, 0, 0, width, height)
 
-    for (const quality of [0.82, 0.72, 0.62, 0.52, 0.42]) {
+    for (const quality of [0.9, 0.82, 0.72, 0.62, 0.52]) {
       const blob = await canvasToBlob(canvas, evidenceCompressionMimeType, quality)
       if (blob.size <= maxEvidenceFileSize) {
         const baseName = file.name.replace(/\.[^.]+$/, "") || "voucher"
